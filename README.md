@@ -17,6 +17,23 @@ is in [REPORT.md](REPORT.md).
 > This repository contains only the code. The texts are downloaded from the Corpus Thomisticum
 > when you ask for them: see [About the texts](#7-about-the-texts).
 
+## Contents
+
+1. [Install and run it on your computer](#1-install-and-run-it-on-your-computer)
+   - [macOS](#macos) · [Windows 10 / 11](#windows-10--11) · [Linux](#linux)
+   - [Good to know](#good-to-know)
+   - [Or let GitHub do it (no Python needed)](#or-let-github-do-it-no-python-needed)
+2. [Endpoints](#2-endpoints)
+   - [Section codes](#section-codes)
+3. [Examples](#3-examples)
+4. [Command line (no server needed)](#4-command-line-no-server-needed)
+5. [What the text files look like](#5-what-the-text-files-look-like)
+6. [Uploading to Gemini Notebook / NotebookLM](#6-uploading-to-gemini-notebook--notebooklm)
+7. [About the texts](#7-about-the-texts)
+8. [License](#8-license)
+
+Also: [all works and their ids, by section](WORKS.md) · [implementation report](REPORT.md)
+
 ---
 
 ## 1. Install and run it on your computer

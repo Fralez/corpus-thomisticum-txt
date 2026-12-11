@@ -14,6 +14,27 @@ or the CLI (`python3 thomas.py export {id}`).
   that point to archive.org scans (*Supplementum* of the *Summa Theologiae*, first drafts of the
   *Summa contra Gentiles*). Those have no text to convert.
 
+## Index by section
+
+The works follow the ten sections of the site's *Opera omnia* page. **Files** are the numbers
+of the text files that hold each section in the whole-corpus export (`/opera-omnia.zip` or
+`python3 thomas.py export all`): sections never share a file, so files 01–29 are exactly the
+authentic works.
+
+| Code | Section | Authenticity | Works | Words | Files |
+|---|---|---|---:|---:|---|
+| [OM](#om-opera-maiora-authentic-3-works) | Opera maiora | authentic | 3 | 3,946,916 | 01–11 |
+| [QD](#qd-quaestiones-authentic-8-works) | Quaestiones | authentic | 8 | 1,238,485 | 12–15 |
+| [OL](#ol-opuscula-authentic-29-works) | Opuscula | authentic | 29 | 335,865 | 16 |
+| [CP](#cp-commentaria-authentic-16-works) | Commentaria | authentic | 16 | 1,474,970 | 17–21 |
+| [CB](#cb-commentaria-biblica-authentic-24-works) | Commentaria biblica | authentic | 24 | 2,407,859 | 22–28 |
+| [CL](#cl-collationes-et-sermones-authentic-10-works) | Collationes et sermones | authentic | 10 | 63,154 | 29 |
+| [DO](#do-documenta-documents-4-works) | Documenta | documents | 4 | 19,876 | 30 |
+| [OP](#op-opera-probabilia-authenticitate-probably-authentic-14-works) | Opera probabilia authenticitate | probably authentic | 14 | 105,385 | 31 |
+| [OD](#od-opera-dubia-authenticitate-doubtful-authenticity-13-works) | Opera dubia authenticitate | doubtful authenticity | 13 | 59,288 | 32 |
+| [OF](#of-opera-aliqua-false-adscripta-thomae-falsely-attributed-to-thomas-spurious-80-works) | Opera aliqua false adscripta Thomae | falsely attributed to Thomas (spurious) | 80 | 1,581,081 | 33–37 |
+| | **Total** | | **201** | **11,232,879** | **01–37** |
+
 ## OM: Opera maiora (authentic, 3 works)
 
 | id | Title | English | Group / author | Pages | Extra pages | Words | Files |
