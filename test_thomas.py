@@ -33,12 +33,12 @@ def test_page_text():
 def test_pack():
     w = {"id": "w"}
     one = lambda n: " ".join(["x"] * n)
-    files = thomas.pack([[(w, [one(6), one(6), one(6)], ""), ({"id": "v"}, [one(5)], "")]], 12)
+    files = thomas.pack([[(w, [one(6), one(6), one(6)], []), ({"id": "v"}, [one(5)], [])]], 12)
     assert [[len(s["chunks"]) for s in f] for f in files] == [[2], [1, 1]]  # big work split, small one kept whole
     assert files[1][0]["cont"] and not files[1][1]["cont"]
-    files = thomas.pack([[(w, ["## Liber 1\n(src)", one(6), one(6)], "")]], 10)
+    files = thomas.pack([[(w, ["## Liber 1\n(src)", one(6), one(6)], [])]], 10)
     assert files[1][0]["chunks"] == ["## Liber 1 (continued)\n(src)", one(6)]  # continuation says where it is
-    files = thomas.pack([[(w, [one(3)], "")], [({"id": "v"}, [one(3)], "")]], 100)
+    files = thomas.pack([[(w, [one(3)], [])], [({"id": "v"}, [one(3)], [])]], 100)
     assert len(files) == 2  # groups (sections) never share a file
 
 
@@ -53,6 +53,11 @@ def test_catalog():
     pol = thomas.get_work("sententia-libri-politicorum")  # Peter of Auvergne's continuation is an extra
     assert [p["page"] for p in pol["parts"] if not p["extra"]] == ["cpo.html"]
     assert thomas.get_work("contra-errores-graecorum")["parts"][0]["page"] == "ocen.html"  # note goes with next work
+    chunks, eds = thomas.work_chunks(thomas.get_work("sentencia-super-meteora"))  # two editions
+    heads = [c for c in chunks if c.startswith("## ")]
+    assert len(eds) == 2 and [h.split("(Edition: ")[1][:-1] for h in heads] == eds, (eds, heads)
+    chunks, eds = thomas.work_chunks(thomas.get_work("de-ente-et-essentia"))  # one edition: not on every page
+    assert len(eds) == 1 and not any("(Edition: " in c for c in chunks)
 
 
 if __name__ == "__main__":

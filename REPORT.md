@@ -57,7 +57,9 @@ hierarchy. I parse it into 201 works with these rules:
   standard references.
 - Each file and each work starts with a header: title, author, section, authenticity,
   edition statement from the site, and source URL. Each page starts with its position in the
-  work and its source URL.
+  work and its source URL. 11 works mix editions across their pages (e.g. the *Summa*'s nine
+  Leonine volumes, *De veritate*'s Leonine and Turin pages): their header lists every edition
+  and each page names its own.
 - **Size limit:** Google's limit is 500,000 words per source. Files default to **400,000**
   (`max_words` to change), leaving a margin because NotebookLM may count words differently.
   A work that fits in one file is never split. Larger works (*Scriptum*, *Summa

@@ -183,7 +183,7 @@ Making it public would publish the texts (see [section 7](#7-about-the-texts)).
 | `GET /` | Short plain-text help |
 | `GET /sections` | The 10 sections of the opera omnia (JSON) |
 | `GET /works` | Catalog of all works (JSON). Filters: `?section=CODE`, `?q=text` |
-| `GET /works/{id}` | One work: metadata, word count, its pages and source URLs (JSON) |
+| `GET /works/{id}` | One work: metadata, editions, word count, its pages and source URLs (JSON) |
 | `GET /works/{id}.txt` | The whole work as **one** text file |
 | `GET /works/{id}.txt?part=N` | Part *N* of the work, sized for NotebookLM (`notebooklm_files` in `/works/{id}` tells how many parts there are) |
 | `GET /works/{id}.zip` | The work as NotebookLM-ready text files (one file, or several parts for very long works) |
@@ -304,6 +304,11 @@ Reference format: [canonical reference] text, e.g. [I q. 1 a. 1 co.]
   cites a passage, so you can find the passage in any edition.
 - Headings are Markdown (`#` ... `######`), which NotebookLM uses for structure.
 - Each page of the site starts with a `## ...` line (its place in the work) and its source URL.
+- **Edition** is the printed edition the text follows, as the site states it (in Latin). Some works
+  come from several, e.g. the *Summa Theologiae* from nine volumes of the Leonine edition (1888–1906)
+  or *De veritate* partly from the Leonine edition and partly from the Turin 1953 one. Their header
+  lists all of them under **Editions**, and each page adds its own `(Edition: ...)` line. Every work's
+  edition is also in [WORKS.md](WORKS.md).
 - When a long work continues in another file, that file repeats the work's header with
   "(continued)".
 - In the autograph fragments, words Thomas crossed out are kept as `⟨deleted: ...⟩`.

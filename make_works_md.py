@@ -58,6 +58,26 @@ EN = {
  "de-libro-vitae": "On the Book of Life", "officium-corporis-christi": "Office of Corpus Christi (\"Sacerdos\")",
  "hic-est-liber": "Biblical inaugural lecture", "adoro-te-deuote": "Hymn \"Adoro te devote\"",
 }
+# An edition statement is cut before the digitization credits ("et automato translatum a
+# Roberto Busa SJ ... recognovit Enrique Alarcón"), leaving the printed edition it follows.
+CUT = re.compile(r"\s+(?:(?:et|ac|atque)\s+)?(?:automato|translat|recognov|denuo|instrux|transcript)")
+YEAR = re.compile(r"\b(?:1[0-9]{3}|20[0-9]{2})\b")
+
+
+def edition_short(statements):
+    """The printed edition(s) a work follows, merging volumes of one edition that differ
+    only in their year: "Textum Leoninum Romae 1888, 1889, ... editum"."""
+    groups = {}
+    for s in statements:
+        clause = CUT.split(s)[0]
+        years = YEAR.findall(clause)
+        key = YEAR.sub("{}", clause) if len(years) == 1 else clause
+        groups.setdefault(key, []).extend(years if len(years) == 1 else [])
+    return "; ".join(k.format(", ".join(dict.fromkeys(ys))) if ys else k for k, ys in groups.items())
+
+
+assert edition_short(["Textum Parmae 1856 editum et automato translatum", "Fragmenta a X 1961 edita denuo",
+                      "Textum Parmae 1858 editum ac translatum"]) == "Textum Parmae 1856, 1858 editum; Fragmenta a X 1961 edita"
 works = thomas.catalog()
 assert set(EN) <= {w["id"] for w in works}, f"EN names ids not in the catalog: {set(EN) - {w['id'] for w in works}}"
 out = ["# Works available", "",
@@ -67,6 +87,13 @@ out = ["# Works available", "",
        "- **Words**: size of the text (default output, i.e. without `extras`).",
        "- **Files**: how many NotebookLM sources the work needs on its own (400,000 words each by default).",
        "- **Extra pages**: editor's notes and continuations by other authors, included only with `extras=1`.",
+       "- **Edition**: the printed edition the site's text follows, in the site's own Latin words. The full",
+       "  statements, which also say who digitized and revised the text, are in the header of each text",
+       "  file and in `/works/{id}`. Volumes of one edition are merged: *Textum Leoninum Romae 1888, 1889 editum*.",
+       "  Glossary: *Leoninum, Leonino*: the Leonine edition, the critical edition of Thomas's works;",
+       "  *Parmae*: Parma; *Taurini*: Turin; *Lutetiae Parisiorum, Parisius*: Paris; *Romae*: Rome;",
+       "  *editum, edita*: edited; *adaequatum*: brought into line with; *praebitum, praebito*: supplied;",
+       "  *ex plagulis de prelo emendatum*: corrected from the printer's proofs; *fragmenta*: fragments.",
        "- The `--suffix` on a few ids tells apart works that share a title.",
        "- Not listed: a handful of index entries the site does not have online (e.g. a few sermons, the",
        "  *Reportatio altera* of *Rigans montes*, Albert the Great's lectures on Dionysius) and the links",
@@ -79,8 +106,8 @@ for sec in thomas.sections():
     ws = [w for w in works if w["section_code"] == sec["code"]]
     head = f"{sec['code']}: {sec['title']} ({sec['authenticity']}, {len(ws)} works)"
     body += [f"## {head}", "",
-             "| id | Title | English | Group / author | Pages | Extra pages | Words | Files |",
-             "|---|---|---|---|---:|---:|---:|---:|"]
+             "| id | Title | English | Group / author | Pages | Extra pages | Words | Files | Edition |",
+             "|---|---|---|---|---:|---:|---:|---:|---|"]
     sec_words = 0
     for w in ws:
         files = thomas.export_work(w)
@@ -88,7 +115,7 @@ for sec in thomas.sections():
         sec_words += words
         s = thomas.work_summary(w)
         who = w["author"] if sec["code"] == "OF" else (w["group"] or "")
-        body.append(f"| `{w['id']}` | {w['title']} | {EN.get(w['id'], '')} | {who} | {s['pages']} | {s['extra_pages'] or ''} | {words:,} | {len(files)} |")
+        body.append(f"| `{w['id']}` | {w['title']} | {EN.get(w['id'], '')} | {who} | {s['pages']} | {s['extra_pages'] or ''} | {words:,} | {len(files)} | {edition_short(thomas.work_chunks(w)[1])} |")
     body.append("")
     total += sec_words
     nums = [n[:2] for n in bundle if n.split("_")[1] == sec["code"]]

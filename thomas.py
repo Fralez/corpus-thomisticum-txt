@@ -368,40 +368,54 @@ EXTRA_MARK = "[NOT BY THOMAS / EDITORIAL: editor's note, continuation or inserti
 
 
 def work_chunks(w, extras=False, seen=None):
-    """Text chunks (page headers + paragraphs) of a work, and its edition statement.
+    """Text chunks (page headers + paragraphs) of a work, and its editions: the distinct
+    edition statements of its own pages, in order. When the pages come from different
+    editions (e.g. the Summa's Leonine volumes), each page header names its own.
 
     `seen` (page -> work title) skips pages already emitted by another work in a bundle."""
     parts = [p for p in w["parts"] if extras or not p["extra"]]
     prefetch([p["page"] for p in parts])
-    chunks, edition = [], ""
+    loaded = {}
+    for p in parts:
+        try:
+            loaded[p["page"]] = page_blocks(p["page"], extras)
+        except FileNotFoundError:
+            pass
+    editions = list(dict.fromkeys(loaded[p["page"]][1] for p in parts
+                                  if not p["extra"] and p["page"] in loaded and loaded[p["page"]][1]))
+    per_page = len({ed for _, ed in loaded.values()}) > 1
+    chunks = []
     for p in parts:
         head = "## " + (EXTRA_MARK + " " if p["extra"] else "") + " > ".join(p["path"])
         head += f"\n(Source: {BASE}{p['page']})"
+        if p["page"] not in loaded:
+            chunks.append(head + "\n\n(This page could not be retrieved from corpusthomisticum.org.)")
+            continue
+        blocks, ed = loaded[p["page"]]
+        if per_page and ed:
+            head += f"\n(Edition: {ed})"
         if seen is not None and p["page"] in seen:
             chunks.append(head + f"\n\n(Same text as given under «{seen[p['page']]}» elsewhere in this export; see 00_index.txt.)")
             continue
-        try:
-            blocks, ed = page_blocks(p["page"], extras)
-        except FileNotFoundError:
-            chunks.append(head + "\n\n(This page could not be retrieved from corpusthomisticum.org.)")
-            continue
         if seen is not None:
             seen[p["page"]] = w["title"]
-        edition = edition or ("" if p["extra"] else ed)
         chunks.append(head)
         chunks.extend(blocks)
-    return chunks, edition
+    return chunks, editions
 
 
-def work_header(w, edition, continued=False):
+def work_header(w, editions, continued=False):
     author = ("Thomas Aquinas (S. Thomas de Aquino)" if w["section_code"] != "OF"
               else f"{w['author']} (falsely attributed to Thomas Aquinas)")
     lines = ["=" * 72, f"# {w['title']}" + (" (continued)" if continued else ""),
              f"Author: {author}",
              f"Section: {w['section']}" + (f" > {w['group']}" if w["group"] else "") + f" [{w['authenticity']}]",
              "Language: Latin"]
-    if edition:
-        lines.append(f"Edition: {edition}")
+    if len(editions) == 1:
+        lines.append(f"Edition: {editions[0]}")
+    elif editions:
+        lines.append("Editions (the pages of this work come from several; each page below names its own):")
+        lines += [f"- {e}" for e in editions]
     lines += [f"Source: Corpus Thomisticum, ed. Enrique Alarcón, {BASE}{main_page(w)}",
               "Reference format: [canonical reference] text, e.g. [I q. 1 a. 1 co.]", "=" * 72]
     return "\n".join(lines)
@@ -410,13 +424,13 @@ def work_header(w, edition, continued=False):
 def pack(groups, max_words):
     """Split works into files of at most ~max_words words (NotebookLM's per-source limit).
 
-    groups: list of lists of (work, chunks, edition); groups are never mixed in a file.
+    groups: list of lists of (work, chunks, editions); groups are never mixed in a file.
     A work that fits in one file is never split; bigger works are split between paragraphs.
-    Returns files as lists of segments {work, edition, chunks, cont}."""
+    Returns files as lists of segments {work, editions, chunks, cont}."""
     files = []
     for group in groups:
         cur, n = [], 0
-        for w, chunks, ed in group:
+        for w, chunks, eds in group:
             counts = [len(c.split()) for c in chunks]
             if cur and n + sum(counts) > max_words and sum(counts) <= max_words:
                 files.append(cur)
@@ -427,7 +441,7 @@ def pack(groups, max_words):
                     files.append(cur)
                     cur, n, seg, cont = [], 0, None, True
                 if seg is None:
-                    seg = {"work": w, "edition": ed, "chunks": [], "cont": cont}
+                    seg = {"work": w, "editions": eds, "chunks": [], "cont": cont}
                     cur.append(seg)
                     if cont and head and not c.startswith("## "):  # say where we are in the work
                         first, _, rest = head.partition("\n")
@@ -445,15 +459,15 @@ def render_file(segs, title, idx, total):
     contents = "; ".join(s["work"]["title"] + (" (continued)" if s["cont"] else "") for s in segs)
     out = [f"{title}\nFile {idx} of {total}. Contents: {contents}"]
     for s in segs:
-        out.append(work_header(s["work"], s["edition"], s["cont"]))
+        out.append(work_header(s["work"], s["editions"], s["cont"]))
         out.extend(s["chunks"])
     return "\n\n".join(out) + "\n"
 
 
 def export_work(w, extras=False, max_words=DEFAULT_MAX_WORDS):
     """NotebookLM-ready files for one work: [(filename, text)]."""
-    chunks, ed = work_chunks(w, extras)
-    files = pack([[(w, chunks, ed)]], max_words)
+    chunks, eds = work_chunks(w, extras)
+    files = pack([[(w, chunks, eds)]], max_words)
     title = f"Corpus Thomisticum: {w['title']} (Thomas Aquinas, Latin text)"
     names = [f"{w['id']}.txt"] if len(files) == 1 else [f"{w['id']}_part{i:02d}.txt" for i in range(1, len(files) + 1)]
     return [(n, render_file(f, title, i, len(files))) for i, (n, f) in enumerate(zip(names, files), 1)]
@@ -465,8 +479,8 @@ def export_bundle(works, extras=False, max_words=DEFAULT_MAX_WORDS, log=None):
     prefetch([p["page"] for w in works for p in w["parts"] if extras or not p["extra"]], log=log)
     seen, groups = {}, {}
     for w in works:
-        chunks, ed = work_chunks(w, extras, seen)
-        groups.setdefault(w["section_code"], []).append((w, chunks, ed))
+        chunks, eds = work_chunks(w, extras, seen)
+        groups.setdefault(w["section_code"], []).append((w, chunks, eds))
     files = pack(list(groups.values()), max_words)
     out, index, counter = [], [], {}
     title = "Corpus Thomisticum: S. Thomae de Aquino Opera omnia (Latin text)"
@@ -588,6 +602,7 @@ class Handler(BaseHTTPRequestHandler):
         files = export_work(w, extras, max_words)
         return self.send(200, work_summary(w) | {
             "words": sum(len(t.split()) for _, t in files),
+            "editions": work_chunks(w)[1],
             "notebooklm_files": [n for n, _ in files],
             "parts": [{"label": " > ".join(p["path"]), "url": BASE + p["page"], "extra": p["extra"]}
                       for p in w["parts"]]})
