@@ -270,3 +270,8 @@ you ask, for your own study. It is gentle with the site: at most about 4 request
 and every page is downloaded only once.
 
 Please don't republish the generated files.
+
+## 8. License
+
+The code is released under the [MIT License](LICENSE). It covers the code only, not the
+texts it downloads (see [section 7](#7-about-the-texts)).
