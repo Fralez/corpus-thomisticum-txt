@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://www.corpusthomisticum.org/iopera.html"><img src="https://www.corpusthomisticum.org/icons/osma210.jpg" width="252" height="210" alt="Thomas Aquinas in an illuminated initial of a 1464 manuscript of the Summa Theologiae (Burgo de Osma, Biblioteca del Cabildo, cod. 3B)"></a><br>
+  <sub><i>Thomas Aquinas in a manuscript of the</i> Summa Theologiae <i>copied in 1464, at the prologue of the Prima Secundae.<br>
+  Burgo de Osma, Biblioteca del Cabildo, cod. 3B. Image from the <a href="https://www.corpusthomisticum.org/iopera.html">Corpus Thomisticum</a>.</i></sub>
+</p>
+
 # Corpus Thomisticum → TXT service
 
 A small HTTP API (plus a command line) that downloads the Latin works of
