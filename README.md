@@ -242,6 +242,7 @@ python3 thomas.py export all                    # -> output/opera-omnia/
 python3 thomas.py export --sections OM,QD,OL,CP,CB,CL --out output/authentic
 python3 thomas.py fetch                          # only download (warm the cache)
 python3 test_thomas.py                           # self-checks
+python3 make_works_md.py                         # rebuild WORKS.md from the live catalog
 ```
 
 ## 5. What the text files look like

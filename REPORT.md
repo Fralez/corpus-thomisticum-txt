@@ -10,6 +10,7 @@ Date: 2026-12-10. Status: **working and tested**.
 | `README.md` | How to install and run it, API reference, examples, upload instructions |
 | `WORKS.md` | All 201 works: id, title, English name for the known ones, size, files needed |
 | `test_thomas.py` | Self-checks (`python3 test_thomas.py`) |
+| `make_works_md.py` | Rebuilds `WORKS.md` from the catalog, with word and file counts (`python3 make_works_md.py`) |
 | `cache/html/` | Created on first use: the pages downloaded from the site (all 656 + index: ~95 MB). Not in the repository |
 | `output/` | Created by `thomas.py export`. The whole corpus is `00_index.txt` + 37 text files, 11.2 M words, 71 MB. Not in the repository |
 
