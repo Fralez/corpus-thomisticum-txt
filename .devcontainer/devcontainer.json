@@ -1,0 +1,16 @@
+{
+  "name": "Corpus Thomisticum TXT service",
+  "image": "mcr.microsoft.com/devcontainers/python:3",
+  // Starts the API each time you open the codespace. The port stays private:
+  // only you, signed in to GitHub, can open it.
+  "postAttachCommand": {
+    "server": "python3 thomas.py serve"
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Corpus Thomisticum API",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}

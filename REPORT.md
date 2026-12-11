@@ -136,8 +136,9 @@ hierarchy. I parse it into 201 works with these rules:
   subtitle just before an equivalent heading. This is cosmetic.
 - **Latin only.** The site has no translations. The English names in WORKS.md are
   documentation, not searchable in the API (`?q=` matches Latin ids and group names).
-- **Platforms.** Tested on macOS with Python 3.9 to 3.13. Windows and Linux are not tested,
-  but the code uses only portable standard-library calls and writes all text as UTF-8.
+- **Platforms.** Tested on macOS with Python 3.9 to 3.13, and on Linux in the Codespaces
+  image (Debian 13, Python 3.15), with identical output. Windows is not tested, but the code
+  uses only portable standard-library calls and writes all text as UTF-8.
 - `/opera-omnia.zip` builds the zip in memory on each request (~22 MB, ~7 s). That is fine
   for personal use. Use the CLI for repeated exports.
 

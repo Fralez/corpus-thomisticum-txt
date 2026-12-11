@@ -23,6 +23,7 @@ is in [REPORT.md](REPORT.md).
    - [macOS](#macos) · [Windows 10 / 11](#windows-10--11) · [Linux](#linux)
    - [Good to know](#good-to-know)
    - [Or let GitHub do it (no Python needed)](#or-let-github-do-it-no-python-needed)
+   - [Or run the API on GitHub Codespaces (free, in your browser)](#or-run-the-api-on-github-codespaces-free-in-your-browser)
 2. [Endpoints](#2-endpoints)
    - [Section codes](#section-codes)
 3. [Examples](#3-examples)
@@ -149,6 +150,31 @@ at the top of this page, then enable workflows in the fork's **Actions** tab).
 The artifact is deleted after **1 day**. While it exists, anyone signed in to GitHub can download
 it from a public repository, and the texts are copyrighted (see [section 7](#7-about-the-texts)).
 That is why it is kept so briefly.
+
+### Or run the API on GitHub Codespaces (free, in your browser)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Fralez/corpus-thomisticum-txt)
+
+GitHub can run the whole API for you in a *codespace*, a small Linux machine of your own that
+you open in the browser. Nothing to install, and the free GitHub plan includes 120 core-hours a
+month: 60 hours of the default 2-core machine, plus 15 GB of storage. Without a payment method
+on your account, GitHub stops the codespace instead of charging you.
+
+1. Click the **Open in GitHub Codespaces** button above (or **Code → Codespaces → Create
+   codespace on main**), then **Create codespace**.
+2. Wait 1–2 minutes. The service starts by itself and a browser tab opens on its help page.
+   If no tab opens, go to the **Ports** tab at the bottom of the editor and click the globe
+   icon next to port 8000.
+3. Use the API at that address, which looks like `https://<name>-8000.app.github.dev/`: for
+   example `.../works/de-ente-et-essentia.txt` or `.../opera-omnia.zip`. The same rules
+   apply: the first time, each text is downloaded from the site, and the whole corpus takes
+   about 5 minutes.
+4. When you're done, close the tab. The codespace stops after 30 minutes of inactivity and
+   keeps its downloaded pages. Next time, open it again from **Code → Codespaces**. Delete it
+   when you no longer need it, to free the storage.
+
+The address is private: only you can open it, signed in to GitHub. Leave the port private.
+Making it public would publish the texts (see [section 7](#7-about-the-texts)).
 
 ## 2. Endpoints
 
