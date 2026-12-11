@@ -1,0 +1,39 @@
+name: Download the opera omnia
+
+# Run it by hand: Actions tab > "Download the opera omnia" > Run workflow.
+# Downloads every page fresh from the Corpus Thomisticum, converts the whole corpus
+# to NotebookLM-ready text files and attaches them to the run as a zip artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUNBUFFERED: "1"  # show download progress live in the log
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download every page from the site (about 5 minutes)
+        run: python3 thomas.py fetch
+
+      - name: Convert to NotebookLM-ready text
+        run: python3 thomas.py export all
+
+      - name: Date the artifact
+        id: date
+        run: echo "today=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+
+      # The texts are copyrighted ("Iura omnia asservantur") and, on a public
+      # repository, anyone signed in to GitHub can download a run's artifacts:
+      # keep them only as long as it takes to download them.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opera-omnia-${{ steps.date.outputs.today }}
+          path: output/opera-omnia/
+          if-no-files-found: error
+          retention-days: 1

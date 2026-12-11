@@ -117,6 +117,22 @@ All you need is **Python 3.9 or newer**. There are no packages to install.
   ```
   writes the whole corpus as upload-ready files to `output/opera-omnia/` (see [section 6](#6-uploading-to-gemini-notebook--notebooklm)).
 
+### Or let GitHub do it (no Python needed)
+
+The workflow [`.github/workflows/opera-omnia.yml`](.github/workflows/opera-omnia.yml) downloads
+the latest version of every page from the site and builds the whole corpus on GitHub's servers.
+You can run it in a repository you own: this one if it's yours, or your own fork (click **Fork**
+at the top of this page, then enable workflows in the fork's **Actions** tab).
+
+1. Open the **Actions** tab, pick **Download the opera omnia** on the left, click **Run workflow**.
+2. Wait 5 to 10 minutes, then open the finished run.
+3. Under **Artifacts**, download `opera-omnia-YYYY-MM-DD`: a zip with the 37 text files and
+   `00_index.txt`. Unzip it and upload the files to your notebook.
+
+The artifact is deleted after **1 day**. While it exists, anyone signed in to GitHub can download
+it from a public repository, and the texts are copyrighted (see [section 7](#7-about-the-texts)).
+That is why it is kept so briefly.
+
 ## 2. Endpoints
 
 | Method & path | Returns |
